@@ -1,0 +1,17 @@
+.ruff_cache/
+__pycache__/
+*.py[cod]
+*.sqlite3
+logs/
+private_storage/
+staticfiles/
+.env
+Cloud-Desk/.env
+Cloud-Desk/.ruff_cache/
+Cloud-Desk/__pycache__/
+Cloud-Desk/**/__pycache__/
+Cloud-Desk/*.py[cod]
+Cloud-Desk/*.sqlite3
+Cloud-Desk/logs/
+Cloud-Desk/private_storage/
+Cloud-Desk/staticfiles/

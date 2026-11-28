@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Shared document{% endblock %}
+{% block page_id %}share{% endblock %}
+{% block public_content %}
+<div class="auth-wrap">
+  <div class="glass card" style="width:min(760px,100%);padding:32px">
+    <span class="badge gold">Controlled share</span>
+    <h1 style="margin:14px 0 6px">Secure document access</h1>
+    <p class="meta">This link is validated server-side and all access is logged.</p>
+    <div id="share-info" style="margin-top:22px"><div class="empty">Loading…</div></div>
+    <div id="share-password" class="field" style="display:none"><label>Password</label><input id="password" type="password" placeholder="Enter link password"></div>
+    <div id="share-error" class="error" style="display:none"></div>
+    <div id="share-preview" class="result-box" style="display:none"></div>
+    <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap"><button class="btn btn-primary" id="access-btn">Open document</button><button class="btn" id="preview-btn" style="display:none">Preview inline</button><button class="btn" id="download-btn" style="display:none">Download</button></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script nonce="{{ csp_nonce }}">
+(function () {
+  const token = "{{ share_token|escapejs }}";
+  let loaded = null;
+  const info = document.getElementById("share-info");
+  const errorBox = document.getElementById("share-error");
+  function password() { return document.getElementById("password").value; }
+  function headers() { return password() ? { "X-Share-Password": password() } : {}; }
+  async function access(showError) {
+    errorBox.style.display = "none";
+    try {
+      const data = await CD.api(`/api/v1/sharing/public/${token}/`, { headers: headers() });
+      loaded = data;
+      info.innerHTML = `<div class="notification-item"><span class="file-icon">${CD.escapeHtml(data.file.extension.toUpperCase())}</span><div style="flex:1"><strong>${CD.escapeHtml(data.file.name)}</strong><br><span class="meta">${CD.humanBytes(data.file.size_bytes)} · ${CD.escapeHtml(data.file.mime_type)}</span></div><span class="badge gold">${CD.escapeHtml(data.link.permission)}</span></div>`;
+      document.getElementById("preview-btn").style.display = "inline-flex";
+      document.getElementById("download-btn").style.display = "inline-flex";
+      if (data.preview) { const pre = document.getElementById("share-preview"); pre.style.display = "block"; pre.textContent = data.preview; }
+      CD.toast("Access granted", "success", "Secure link");
+    } catch (error) {
+      if (showError) { errorBox.textContent = error.message; errorBox.style.display = "block"; }
+      if (error.message.toLowerCase().includes("password")) document.getElementById("share-password").style.display = "grid";
+    }
+  }
+  document.getElementById("access-btn").onclick = () => access(true);
+  document.getElementById("preview-btn").onclick = async () => {
+    try {
+      const blob = await CD.api(`/api/v1/sharing/public/${token}/preview/`, { headers: headers() });
+      const url = URL.createObjectURL(blob);
+      window.open(url, "_blank", "noopener");
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (error) { errorBox.textContent = error.message; errorBox.style.display = "block"; }
+  };
+  document.getElementById("download-btn").onclick = () => CD.download(`/api/v1/sharing/public/${token}/download/`, loaded.file.name, { headers: headers() }).catch((e) => { errorBox.textContent = e.message; errorBox.style.display = "block"; });
+  document.addEventListener("DOMContentLoaded", () => access(false));
+})();
+</script>
+{% endblock %}

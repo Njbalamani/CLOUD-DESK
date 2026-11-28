@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Bad request{% endblock %}
+{% block page_id %}error{% endblock %}
+{% block content %}{% include "errors/error_card.html" with code="400" title="Request could not be completed" message="Check the address and try again." %}{% endblock %}
+{% block public_content %}{% include "errors/error_card.html" with code="400" title="Request could not be completed" message="Check the address and try again." %}{% endblock %}

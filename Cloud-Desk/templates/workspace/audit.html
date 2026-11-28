@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Audit trail{% endblock %}
+{% block page_id %}audit{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Audit trail</h1><p>Security-relevant actions across your workspaces.</p></div><div style="display:flex;gap:10px"><input id="audit-filter" class="btn btn-sm" placeholder="Filter by action…"><button class="btn btn-sm" id="audit-export">Export CSV</button></div></div>
+<div class="glass card" style="padding:0;overflow:hidden"><div id="audit-list"><div class="empty">Loading…</div></div></div>
+{% endblock %}
+{% block scripts %}
+<script nonce="{{ csp_nonce }}">
+document.addEventListener("DOMContentLoaded", () => {
+  const list = document.getElementById("audit-list");
+  async function load() {
+    const query = document.getElementById("audit-filter").value.trim();
+    const data = await CD.api(`/api/v1/audit/?page_size=100${query ? `&action=${encodeURIComponent(query)}` : ""}`);
+    list.innerHTML = data.results.length ? data.results.map((item) => `
+      <div class="audit-row">
+        <span class="badge ${item.severity === "critical" ? "bad" : item.severity === "warning" ? "gold" : ""}">${CD.escapeHtml(item.severity)}</span>
+        <div style="flex:1;min-width:0"><strong>${CD.escapeHtml(item.action)}</strong><br><span class="meta">${CD.escapeHtml(item.actor_email || "anonymous")} · ${CD.escapeHtml(item.workspace_name || "—")} · ${CD.escapeHtml(item.file_name || item.target_id || "")}</span></div>
+        <span class="meta">${CD.formatDate(item.created_at)}</span>
+      </div>`).join("") : `<div class="empty">No audit events found.</div>`;
+  }
+  let timer;
+  document.getElementById("audit-export").onclick = () => {
+    const query = document.getElementById("audit-filter").value.trim();
+    CD.download(`/api/v1/audit/?export=csv${query ? `&action=${encodeURIComponent(query)}` : ""}`, "clouddesk-audit.csv");
+  };
+  document.getElementById("audit-filter").oninput = () => { clearTimeout(timer); timer = setTimeout(load, 300); };
+  load().catch((error) => CD.toast(error.message, "error"));
+});
+</script>
+{% endblock %}

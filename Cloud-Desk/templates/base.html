@@ -1,0 +1,84 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05070d">
+  <meta name="description" content="CloudDesk keeps documents private, organized and searchable with grounded AI assistance.">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CloudDesk — private document workspace">
+  <meta property="og:description" content="Secure storage, controlled sharing, version history and grounded document AI.">
+  <title>{% block title %}CloudDesk{% endblock %} · CloudDesk</title>
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'icon-192.png' %}">
+  <link rel="manifest" href="{% static 'manifest.webmanifest' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script defer src="{% static 'js/app.js' %}"></script>
+  {% block head %}{% endblock %}
+</head>
+<body data-page="{% block page_id %}base{% endblock %}">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="{% url 'web:landing' %}">
+      <span class="brand-mark">C</span><span>CloudDesk</span>
+    </a>
+    {% if user.is_authenticated %}
+    <form class="top-search" action="{% url 'web:explorer' %}" method="get">
+      <span>⌕</span>
+      <input type="search" name="q" aria-label="Search documents" placeholder="Search documents, topics and text…" value="{{ request.GET.q|default:'' }}">
+      <kbd>/</kbd>
+    </form>
+    <div class="user-chip">
+      <span class="avatar" aria-hidden="true">{{ user.display_name|slice:":1"|upper }}</span>
+      <span class="user-meta">
+        <strong>{{ user.display_name }}</strong><br>
+        <small class="meta">{{ user.email }}</small>
+      </span>
+      <a class="btn btn-sm btn-ghost" href="{% url 'web:logout' %}">Sign out</a>
+    </div>
+    {% else %}
+    <div style="margin-left:auto;display:flex;gap:10px">
+      <a class="btn" href="{% url 'web:login' %}">Sign in</a>
+      <a class="btn btn-primary" href="{% url 'web:register' %}">Get started</a>
+    </div>
+    {% endif %}
+  </header>
+
+  <noscript><div class="noscript">CloudDesk needs JavaScript for document previews, uploads and AI tools.</div></noscript>
+  {% if user.is_authenticated %}
+  <div class="shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="nav-label">Workspace</div>
+      <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %} href="{% url 'web:dashboard' %}"><span class="icon" aria-hidden="true">◫</span> Overview</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'explorer' %}active{% endif %}" {% if request.resolver_match.url_name == 'explorer' %}aria-current="page"{% endif %} href="{% url 'web:explorer' %}"><span class="icon" aria-hidden="true">▤</span> File explorer</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'shared' %}active{% endif %}" {% if request.resolver_match.url_name == 'shared' %}aria-current="page"{% endif %} href="{% url 'web:shared' %}"><span class="icon" aria-hidden="true">⇄</span> Shared with me</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'workspace' %}active{% endif %}" {% if request.resolver_match.url_name == 'workspace' %}aria-current="page"{% endif %} href="{% url 'web:workspace' %}"><span class="icon" aria-hidden="true">⚙</span> Workspace settings</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'account' %}active{% endif %}" {% if request.resolver_match.url_name == 'account' %}aria-current="page"{% endif %} href="{% url 'web:account' %}"><span class="icon" aria-hidden="true">◎</span> Account</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}" {% if request.resolver_match.url_name == 'notifications' %}aria-current="page"{% endif %} href="{% url 'web:notifications' %}"><span class="icon" aria-hidden="true">◉</span> Notifications <span id="nav-unread" class="badge gold" role="status" aria-live="polite">0</span></a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'audit' %}active{% endif %}" {% if request.resolver_match.url_name == 'audit' %}aria-current="page"{% endif %} href="{% url 'web:audit' %}"><span class="icon" aria-hidden="true">◇</span> Audit trail</a>
+      <div class="nav-label">Intelligence</div>
+      <a class="nav-link" href="{% url 'web:explorer' %}?ai=1"><span class="icon" aria-hidden="true">✦</span> AI assistant</a>
+      <div class="sidebar-card">
+        <h4>Private by design</h4>
+        <p>Objects stay in private storage. Every download is authorized and logged.</p>
+      </div>
+    </aside>
+    <main class="main" id="main-content">{% block content %}{% endblock %}</main>
+  </div>
+  {% else %}
+  <main id="main-content">{% block public_content %}{% endblock %}</main>
+  {% endif %}
+
+  <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+  <script nonce="{{ csp_nonce }}">
+    window.CLOUDDESK = {
+      csrfToken: "{{ csrf_token }}",
+      userEmail: "{% if user.is_authenticated %}{{ user.email|escapejs }}{% endif %}",
+      maxUploadMb: {{ max_upload_mb }}
+    };
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

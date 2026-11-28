@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.sqlite3
+.env
+.git/
+.idea/
+.vscode/
+logs/
+private_storage/*
+!private_storage/.gitkeep
+staticfiles/
+.coverage
+htmlcov/

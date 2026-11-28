@@ -1,0 +1,96 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: clouddesk
+      POSTGRES_USER: clouddesk
+      POSTGRES_PASSWORD: clouddesk
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clouddesk -d clouddesk"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py collectstatic --noinput &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 120"
+    environment:
+      DJANGO_SECRET_KEY: change-me-in-production
+      DJANGO_DEBUG: "false"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      DATABASE_URL: postgresql://clouddesk:clouddesk@db:5432/clouddesk
+      REDIS_URL: redis://redis:6379/0
+      USE_CELERY: "true"
+      CELERY_TASK_ALWAYS_EAGER: "false"
+      STORAGE_BACKEND: apps.core.storage.PrivateLocalStorage
+    volumes:
+      - private_storage:/app/private_storage
+      - staticfiles:/app/staticfiles
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  celery:
+    build: .
+    restart: unless-stopped
+    command: celery -A config worker --loglevel=info --concurrency=2
+    environment:
+      DJANGO_SECRET_KEY: change-me-in-production
+      DJANGO_DEBUG: "false"
+      DATABASE_URL: postgresql://clouddesk:clouddesk@db:5432/clouddesk
+      REDIS_URL: redis://redis:6379/0
+      USE_CELERY: "true"
+      CELERY_TASK_ALWAYS_EAGER: "false"
+      STORAGE_BACKEND: apps.core.storage.PrivateLocalStorage
+    volumes:
+      - private_storage:/app/private_storage
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  beat:
+    build: .
+    restart: unless-stopped
+    command: celery -A config beat --loglevel=info
+    environment:
+      DJANGO_SECRET_KEY: change-me-in-production
+      DJANGO_DEBUG: "false"
+      DATABASE_URL: postgresql://clouddesk:clouddesk@db:5432/clouddesk
+      REDIS_URL: redis://redis:6379/0
+      USE_CELERY: "true"
+      CELERY_TASK_ALWAYS_EAGER: "false"
+      STORAGE_BACKEND: apps.core.storage.PrivateLocalStorage
+    volumes:
+      - private_storage:/app/private_storage
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  private_storage:
+  staticfiles:

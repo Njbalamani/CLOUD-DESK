@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block page_id %}notifications{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Notifications</h1><p>Sharing, uploads, storage alerts and document updates.</p></div><button class="btn btn-primary" id="read-all">Mark all as read</button></div>
+<div class="glass card" style="padding:0;overflow:hidden"><div id="notification-list"><div class="empty">Loading…</div></div></div>
+{% endblock %}
+{% block scripts %}
+<script nonce="{{ csp_nonce }}">
+document.addEventListener("DOMContentLoaded", async () => {
+  const list = document.getElementById("notification-list");
+  async function load() {
+    const data = await CD.api("/api/v1/notifications/?page_size=100");
+    list.innerHTML = data.results.length ? data.results.map((item) => `
+      <div class="notification-item ${item.is_read ? "" : "unread"}">
+        <span class="notification-dot" style="background:${item.is_read ? "transparent" : "var(--gold)"}"></span>
+        <div style="flex:1"><strong>${CD.escapeHtml(item.title)}</strong><br><span class="meta">${CD.escapeHtml(item.message)}</span></div>
+        <span class="meta">${CD.formatDate(item.created_at)}</span>
+        ${item.is_read ? "" : `<button class="btn btn-sm" data-read="${item.id}">Mark read</button>`}
+      </div>`).join("") : `<div class="empty">No notifications yet.</div>`;
+    list.querySelectorAll("[data-read]").forEach((button) => button.onclick = async () => {
+      await CD.api(`/api/v1/notifications/${button.dataset.read}/`, { method: "PATCH", body: { is_read: true } });
+      load();
+    });
+    document.getElementById("nav-unread").textContent = data.unread_count || 0;
+  }
+  document.getElementById("read-all").onclick = async () => { await CD.api("/api/v1/notifications/read-all/", { method: "POST" }); load(); };
+  load().catch((error) => CD.toast(error.message, "error"));
+});
+</script>
+{% endblock %}

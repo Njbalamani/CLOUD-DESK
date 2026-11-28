@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block page_id %}auth{% endblock %}
+{% block public_content %}
+<div class="auth-wrap">
+  <div class="auth-shell">
+    <form class="auth-card glass" method="post">
+      {% csrf_token %}
+      <span class="badge gold">Private by default</span>
+      <h1>Create your workspace</h1>
+      <p>Set up a secure home for your documents in under a minute.</p>
+      {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+      <div class="field"><label for="first_name">First name</label><input id="first_name" name="first_name" autocomplete="given-name"></div>
+      <div class="field"><label for="last_name">Last name</label><input id="last_name" name="last_name" autocomplete="family-name"></div>
+      <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" spellcheck="false" required></div>
+      <div class="field"><label for="workspace_name">Workspace name</label><input id="workspace_name" name="workspace_name" value="My Workspace" required></div>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required><small class="form-hint">Use at least 8 characters.</small></div>
+      <button class="btn btn-primary" type="submit">Create account</button>
+      <a class="auth-link" href="{% url 'web:login' %}">Already have an account? Sign in</a>
+    </form>
+    <aside class="auth-aside glass">
+      <h2>What happens next</h2>
+      <ul class="check-list">
+        <li>Your private workspace and storage quota are created automatically</li>
+        <li>Upload documents, organize folders and invite collaborators</li>
+        <li>Share links stay revocable, expiring and fully logged</li>
+      </ul>
+      <p class="meta">No public file URLs. No external model calls.</p>
+    </aside>
+  </div>
+</div>
+{% endblock %}

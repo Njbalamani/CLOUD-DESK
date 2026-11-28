@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Private cloud workspace{% endblock %}
+{% block page_id %}landing{% endblock %}
+{% block public_content %}
+<section class="hero">
+  <div>
+    <span class="badge gold">Private-by-default cloud documents</span>
+    <h1>Your documents, <em>beautifully</em> under control.</h1>
+    <p>CloudDesk brings secure storage, precise permissions, version history, grounded AI document understanding and real storage analytics into one focused workspace.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{% url 'web:register' %}">Create your workspace →</a>
+      <a class="btn" href="{% url 'web:login' %}">Sign in</a>
+    </div>
+    <div class="trust-row" aria-label="Platform assurances">
+      <span>Private object storage</span>
+      <span>Workspace-level access control</span>
+      <span>Every access logged</span>
+    </div>
+  </div>
+  <div class="hero-visual" id="hero-visual" aria-hidden="true">
+    <div class="orbit"></div><div class="orbit"></div><div class="orbit"></div>
+    <div class="core">CD</div>
+  </div>
+</section>
+
+<section class="feature-grid">
+  <div class="card glass feature"><div class="icon">▤</div><h3>File explorer</h3><p>Folders, previews, filters and fast recovery.</p></div>
+  <div class="card glass feature"><div class="icon">◇</div><h3>Controlled sharing</h3><p>Expiring tokens, passwords and granular permissions.</p></div>
+  <div class="card glass feature"><div class="icon">✦</div><h3>Grounded AI</h3><p>Summaries and answers sourced from your documents.</p></div>
+  <div class="card glass feature"><div class="icon">◈</div><h3>Storage analytics</h3><p>Real usage, live quotas and file-type distribution.</p></div>
+</section>
+
+<section class="section-heading">
+  <h2>A calm workflow for serious documents</h2>
+  <p>From first upload to controlled external access, every step stays inside one auditable workspace.</p>
+</section>
+<section class="feature-grid workflow-grid">
+  <div class="card glass feature"><span class="step-number">01</span><h3>Organize</h3><p>Create folders, upload versions and keep metadata close to every file.</p></div>
+  <div class="card glass feature"><span class="step-number">02</span><h3>Collaborate</h3><p>Grant role-based access or issue a protected link with strict limits.</p></div>
+  <div class="card glass feature"><span class="step-number">03</span><h3>Understand</h3><p>Ask grounded questions and inspect the exact source sentences behind each answer.</p></div>
+  <div class="card glass feature"><span class="step-number">04</span><h3>Verify</h3><p>Review the audit trail and export storage or activity records when needed.</p></div>
+</section>
+
+<section class="security-band glass">
+  <div>
+    <h2>Security is the default, not an add-on.</h2>
+    <p>Private storage, central permission checks, hardened browser headers, and deterministic local document intelligence.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'web:register' %}">Get started</a>
+</section>
+
+<footer class="public-footer">
+  <span>CloudDesk · Private document workspace</span>
+  <span>Built for controlled collaboration</span>
+</footer>
+{% endblock %}

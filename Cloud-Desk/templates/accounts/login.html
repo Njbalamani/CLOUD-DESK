@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block page_id %}auth{% endblock %}
+{% block public_content %}
+<div class="auth-wrap">
+  <div class="auth-shell">
+    <form class="auth-card glass" method="post">
+      {% csrf_token %}
+      <span class="badge gold">Secure access</span>
+      <h1>Welcome back</h1>
+      <p>Sign in to continue to your private CloudDesk workspace.</p>
+      {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+      <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" spellcheck="false" required autofocus></div>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-primary" type="submit">Sign in</button>
+      <a class="auth-link" href="{% url 'web:register' %}">New here? Create a workspace</a>
+    </form>
+    <aside class="auth-aside glass">
+      <h2>A workspace built around trust</h2>
+      <ul class="check-list">
+        <li>Private object storage with no public media URLs</li>
+        <li>Role-based access and per-file permissions</li>
+        <li>Audit trail for sharing, downloads and changes</li>
+      </ul>
+      <p class="meta">Every document request is authorized before a file is returned.</p>
+    </aside>
+  </div>
+</div>
+{% endblock %}

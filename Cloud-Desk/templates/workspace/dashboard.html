@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Overview{% endblock %}
+{% block page_id %}dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Workspace overview</h1><p>Real-time storage, document and sharing intelligence.</p></div>
+  <div style="display:flex;gap:10px">
+    <select id="workspace-selector" class="btn btn-sm" aria-label="Workspace"></select>
+    <a class="btn btn-primary" href="{% url 'web:explorer' %}">Open file explorer</a>
+  </div>
+</div>
+
+<div class="grid grid-4" id="metric-cards">
+  <div class="glass card metric"><span class="metric-label">Storage used</span><span class="metric-value gold" id="m-used">—</span><span class="metric-foot" id="m-quota">—</span><div class="progress"><span id="m-progress" style="width:0"></span></div></div>
+  <div class="glass card metric"><span class="metric-label">Available</span><span class="metric-value" id="m-available">—</span><span class="metric-foot">Remaining workspace quota</span></div>
+  <div class="glass card metric"><span class="metric-label">Files</span><span class="metric-value" id="m-files">—</span><span class="metric-foot" id="m-folders">—</span></div>
+  <div class="glass card metric"><span class="metric-label">Shared documents</span><span class="metric-value" id="m-shared">—</span><span class="metric-foot">Active controlled links</span></div>
+</div>
+
+<section class="glass card onboarding" id="onboarding-card" hidden>
+  <div>
+    <span class="badge gold">Getting started</span>
+    <h2>Your workspace is ready</h2>
+    <p>Three quick steps to turn this empty workspace into a secure document hub.</p>
+  </div>
+  <ol class="onboarding-steps">
+    <li>Upload a document from the file explorer.</li>
+    <li>Invite a teammate or create a protected share link.</li>
+    <li>Ask CloudDesk a question grounded in your uploaded files.</li>
+  </ol>
+</section>
+
+<div class="grid grid-2" style="margin-top:18px">
+  <div class="glass card">
+    <h3>File-type distribution</h3><p class="card-sub">Based on actual stored documents.</p>
+    <div class="chart-wrap"><div id="type-chart" class="type-chart" aria-label="File type distribution"></div></div>
+  </div>
+  <div class="glass card">
+    <h3>Quota health</h3><p class="card-sub">Live view of workspace consumption.</p>
+    <div class="storage-core"><div id="storage-core" class="storage-ring" role="img" aria-label="0% of workspace quota used"></div><div class="storage-overlay"><strong id="core-percent">0%</strong><small>of quota used</small></div></div>
+  </div>
+</div>
+
+<div class="grid grid-2" style="margin-top:18px">
+  <div class="glass card">
+    <h3>Recent uploads</h3>
+    <div id="recent-list"><div class="empty">Loading…</div></div>
+  </div>
+  <div class="glass card">
+    <h3>Shared documents</h3>
+    <div id="shared-list"><div class="empty">Loading…</div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

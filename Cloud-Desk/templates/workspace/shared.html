@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Shared with me{% endblock %}
+{% block page_id %}shared{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Shared with me</h1><p>Documents other users granted you access to.</p></div><input id="shared-search" class="btn btn-sm" placeholder="Search shared documents…"></div>
+<div class="glass card" style="padding:0;overflow:hidden">
+  <table class="table"><thead><tr><th>Document</th><th>Size</th><th>Owner</th><th>Shared</th><th>Actions</th></tr></thead><tbody id="shared-rows"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script nonce="{{ csp_nonce }}">
+(function () {
+  "use strict";
+  const rows = document.getElementById("shared-rows");
+  async function load() {
+    const query = document.getElementById("shared-search").value.trim();
+    const data = await CD.api(`/api/v1/files/shared/${query ? `?search=${encodeURIComponent(query)}` : ""}`);
+    const files = data.results || [];
+    rows.innerHTML = files.length ? files.map((file) => `
+      <tr>
+        <td><div class="file-name"><span class="file-icon">${CD.escapeHtml((file.extension || "?").replace(".", "").toUpperCase().slice(0, 4))}</span><strong>${CD.escapeHtml(file.name)}</strong></div></td>
+        <td>${CD.humanBytes(file.size_bytes)}</td>
+        <td class="meta">${CD.escapeHtml(file.uploaded_by_email || "—")}</td>
+        <td class="meta">${CD.formatDate(file.created_at)}</td>
+        <td><button class="btn btn-sm" data-preview="${file.id}">Preview</button> <button class="btn btn-sm" data-download="${file.id}" data-name="${CD.escapeHtml(file.name)}">Download</button></td>
+      </tr>`).join("") : `<tr><td colspan="5" class="empty">No documents shared with you.</td></tr>`;
+    rows.querySelectorAll("[data-preview]").forEach((button) => button.onclick = () => window.open(`/api/v1/files/${button.dataset.preview}/preview/`, "_blank", "noopener"));
+    rows.querySelectorAll("[data-download]").forEach((button) => button.onclick = () => CD.download(`/api/v1/files/${button.dataset.download}/download/`, button.dataset.name).catch((error) => CD.toast(error.message, "error")));
+  }
+  let timer;
+  document.getElementById("shared-search").oninput = () => { clearTimeout(timer); timer = setTimeout(() => load().catch((error) => CD.toast(error.message, "error")), 300); };
+  document.addEventListener("DOMContentLoaded", () => load().catch((error) => CD.toast(error.message, "error")));
+})();
+</script>
+{% endblock %}

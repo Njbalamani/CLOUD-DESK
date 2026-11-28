@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Access denied{% endblock %}
+{% block page_id %}error{% endblock %}
+{% block content %}{% include "errors/error_card.html" with code="403" title="Access denied" message="You do not have permission to view this resource." %}{% endblock %}
+{% block public_content %}{% include "errors/error_card.html" with code="403" title="Access denied" message="You do not have permission to view this resource." %}{% endblock %}

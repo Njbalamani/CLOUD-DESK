@@ -1,0 +1,11 @@
+<div class="auth-wrap">
+  <div class="glass card auth-card">
+    <span class="badge gold">CloudDesk · {{ code }}</span>
+    <h1>{{ title }}</h1>
+    <p>{{ message }}</p>
+    <div class="hero-actions" style="justify-content:center">
+      <a class="btn btn-primary" href="{% url 'web:landing' %}">Return home</a>
+      <a class="btn" href="{% url 'web:dashboard' %}">Go to dashboard</a>
+    </div>
+  </div>
+</div>

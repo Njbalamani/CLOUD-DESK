@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Workspace settings{% endblock %}
+{% block page_id %}workspace{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Workspace settings</h1><p>Manage quota, details and team access.</p></div></div>
+<div class="grid grid-2">
+  <div class="glass card">
+    <h3>Workspace details</h3>
+    <div id="workspace-details"><div class="empty">Loading…</div></div>
+    <div class="field"><label>Name</label><input id="ws-name"></div>
+    <div class="field"><label>Description</label><textarea id="ws-description" rows="3"></textarea></div>
+    <div class="field"><label>Quota (GB)</label><input id="ws-quota" type="number" min="1" step="1"><small>Real usage is recalculated after every file change.</small></div>
+    <button class="btn btn-primary" id="save-workspace">Save changes</button>
+  </div>
+  <div class="glass card">
+    <h3>New workspace</h3>
+    <p class="card-sub">Create a separate private workspace with its own quota and members.</p>
+    <div class="field"><label>Name</label><input id="new-workspace-name" placeholder="Product launch"></div>
+    <div class="field"><label>Description</label><textarea id="new-workspace-description" rows="2"></textarea></div>
+    <div class="field"><label>Quota (GB)</label><input id="new-workspace-quota" type="number" min="1" step="1" value="10"></div>
+    <button class="btn" id="create-workspace">Create workspace</button>
+  </div>
+  <div class="glass card">
+    <h3>Members</h3>
+    <p class="card-sub">Roles: viewer (read), editor (upload/edit), admin (manage), owner.</p>
+    <div id="member-list"><div class="empty">Loading…</div></div>
+    <div class="field" style="margin-top:18px"><label>Invite by email</label><input id="member-email" type="email" placeholder="teammate@example.com"></div>
+    <div class="field"><label>Role</label><select id="member-role"><option value="viewer">Viewer</option><option value="editor">Editor</option><option value="admin">Admin</option><option value="owner">Owner</option></select></div>
+    <button class="btn btn-primary" id="add-member">Add member</button>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/workspace.js' %}"></script>{% endblock %}

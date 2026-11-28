@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Server error{% endblock %}
+{% block page_id %}error{% endblock %}
+{% block content %}{% include "errors/error_card.html" with code="500" title="Something went wrong" message="The request could not be completed. Please try again shortly." %}{% endblock %}
+{% block public_content %}{% include "errors/error_card.html" with code="500" title="Something went wrong" message="The request could not be completed. Please try again shortly." %}{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}File explorer{% endblock %}
+{% block page_id %}explorer{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>File explorer</h1><p>Organize, preview, share and understand your documents.</p></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <select id="workspace-selector" class="btn btn-sm"></select>
+    <button class="btn" id="new-folder-btn">＋ New folder</button>
+    <button class="btn" id="trash-btn">Trash</button>
+    <button class="btn btn-primary" id="upload-btn">↑ Upload files</button>
+    <input id="file-input" type="file" multiple hidden>
+  </div>
+</div>
+
+<div class="explorer-layout">
+  <aside class="glass folder-tree">
+    <div class="nav-label">Folders</div>
+    <div id="folder-tree"><div class="empty">Loading…</div></div>
+  </aside>
+  <section style="min-width:0">
+    <div class="glass toolbar">
+      <input type="search" id="search-input" placeholder="Search by name or metadata…">
+      <select id="type-filter"><option value="">All types</option><option value="pdf">PDF</option><option value="docx,doc">Word</option><option value="xlsx,xls,csv">Sheets</option><option value="pptx,ppt">Presentations</option><option value="png,jpg,jpeg,gif,webp">Images</option><option value="txt,md,json,xml">Text</option></select>
+      <button class="btn btn-sm" id="search-btn">Search</button>
+      <button class="btn btn-sm" id="ai-search-btn">✦ AI search</button>
+      <button class="btn btn-sm" id="favorites-btn">★ Favorites</button>
+      <span id="result-summary" class="meta" style="margin-left:auto"></span>
+    </div>
+    <div class="breadcrumb" id="breadcrumb"></div>
+    <div class="dropzone" id="dropzone">Drop files here to upload privately · max {{ max_upload_mb }} MB per file</div>
+    <div class="glass toolbar" id="bulk-bar" style="display:none">
+      <span id="bulk-count" class="meta"></span>
+      <select id="bulk-folder" class="btn btn-sm"><option value="">Workspace root</option></select>
+      <button class="btn btn-sm" id="bulk-move">Move</button>
+      <button class="btn btn-sm" id="bulk-download">Download ZIP</button>
+      <button class="btn btn-sm btn-danger" id="bulk-trash">Trash</button>
+    </div>
+    <div class="glass card" style="padding:0;overflow:hidden">
+      <table class="file-table">
+        <thead><tr><th><input type="checkbox" id="select-all" aria-label="Select all files"></th><th>Name</th><th>Size</th><th>Type</th><th>Uploaded</th><th style="text-align:right">Actions</th></tr></thead>
+        <tbody id="file-rows"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<dialog id="app-dialog"><div class="dialog-body"><div class="dialog-head"><h3 id="dialog-title">CloudDesk</h3><button class="dialog-close" id="dialog-close" aria-label="Close">×</button></div><div id="dialog-content"></div></div></dialog>
+{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/explorer.js' %}"></script>{% endblock %}
